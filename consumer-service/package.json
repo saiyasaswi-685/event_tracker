@@ -1,0 +1,17 @@
+{
+  "name": "consumer-service",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/consumer.js"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.3",
+    "mysql2": "^3.6.0"
+  },
+  "devDependencies": {
+    "@types/amqplib": "^0.10.1",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  }
+}
