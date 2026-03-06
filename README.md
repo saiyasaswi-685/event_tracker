@@ -98,8 +98,3 @@ Open `http://localhost:15672` (Username/Password: `guest`).
 
 ---
 
-### Final Check for You:
-
-1. Save this as `README.md` in your folder.
-2. Ensure you have **pushed** your latest code to the GitHub link you provided.
-3. **Would you like me to help you write the answers for the manual submission questionnaire now?**
