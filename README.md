@@ -15,7 +15,7 @@ The architecture follows a **decoupled microservices pattern**, where services c
 Watch the **full system walkthrough and resilience testing**:
 
 👉 **Watch on YouTube:**
-`<https://youtu.be/m4JCrRLZvig>`
+https://youtu.be/m4JCrRLZvig
 
 The demo includes:
 
