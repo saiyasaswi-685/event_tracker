@@ -2,13 +2,17 @@ version: '3.8'
 services:
   rabbitmq:
     image: rabbitmq:3-management-alpine
+    restart: always
     ports: ["5672:5672", "15672:15672"]
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
-      interval: 5s
+      interval: 10s # Increased slightly for stability
+      timeout: 5s
+      retries: 5
 
   mysql:
     image: mysql:8.0
+    restart: always
     environment:
       MYSQL_ROOT_PASSWORD: root_password
       MYSQL_DATABASE: user_activity_db
@@ -16,10 +20,13 @@ services:
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      interval: 5s
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   producer-service:
     build: ./producer-service
+    restart: always
     ports: ["8000:8000"]
     env_file: .env
     depends_on:
@@ -27,6 +34,7 @@ services:
 
   consumer-service:
     build: ./consumer-service
+    restart: always
     env_file: .env
     depends_on:
       rabbitmq: { condition: service_healthy }
