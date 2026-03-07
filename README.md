@@ -1,92 +1,370 @@
-🚀 Event Tracker: Distributed Event-Driven System
-A production-ready event processing pipeline built with TypeScript, RabbitMQ, and MySQL. This system is designed to handle high-frequency user activity events asynchronously, ensuring data integrity and system resilience even during database downtime.
 
-📺 Project Demo (Video)
-Watch the full system walkthrough and resilience testing here:
-👉 Watch on YouTube
+---
 
-🏗️ Architecture
-The system follows a decoupled Microservices pattern to ensure high availability:
+# 🚀 Event Tracker: Distributed Event-Driven System
 
-Producer Service: A REST API built with Express and TypeScript that validates incoming events and publishes them to RabbitMQ.
+A **production-ready event processing pipeline** built with **TypeScript, RabbitMQ, Docker, and MySQL**.
+This system processes **high-frequency user activity events asynchronously**, ensuring **data integrity, scalability, and resilience** even during **database downtime**.
 
-RabbitMQ (Message Broker): Acts as a buffer and message distributor, ensuring zero data loss during traffic spikes or service downtime.
+The architecture follows a **decoupled microservices pattern**, where services communicate through a **message broker**, making the system **fault-tolerant and highly available**.
 
-Consumer Service: A background worker that pulls messages from the queue and persists them into the MySQL database.
+---
 
-MySQL Database: Relational storage for long-term data persistence.
+# 📺 Project Demo
 
-⚙️ Setup and Installation
-Prerequisites
-Docker and Docker Compose installed.
+Watch the **full system walkthrough and resilience testing**:
 
-Execution Steps
-Clone the repository:
+👉 **Watch on YouTube:**
+`<https://youtu.be/m4JCrRLZvig>`
 
-Bash
+The demo includes:
+
+* End-to-end event tracking
+* RabbitMQ message buffering
+* Database failure simulation
+* Automatic system recovery
+
+---
+
+# 🏗️ System Architecture
+
+This project follows a **Distributed Event-Driven Architecture**.
+
+```
+Client Request
+     │
+     ▼
+Producer Service (Express + TypeScript)
+     │
+     ▼
+RabbitMQ Message Broker
+     │
+     ▼
+Consumer Worker Service
+     │
+     ▼
+MySQL Database
+```
+
+### Flow Explanation
+
+1️⃣ Client sends event data through API request.
+
+2️⃣ **Producer Service**
+
+* Validates the incoming payload.
+* Publishes the event to **RabbitMQ queue**.
+
+3️⃣ **RabbitMQ**
+
+* Acts as a **message buffer**.
+* Prevents data loss during high traffic or database downtime.
+
+4️⃣ **Consumer Service**
+
+* Reads events from the queue.
+* Inserts them into **MySQL database**.
+
+5️⃣ **MySQL**
+
+* Stores all user activity events permanently.
+
+---
+
+# 🧱 Technology Stack
+
+| Component        | Technology        |
+| ---------------- | ----------------- |
+| Backend          | Node.js + Express |
+| Language         | TypeScript        |
+| Message Broker   | RabbitMQ          |
+| Database         | MySQL             |
+| Containerization | Docker            |
+| Orchestration    | Docker Compose    |
+
+---
+
+# ⚙️ Setup and Installation
+
+## 📌 Prerequisites
+
+Make sure the following tools are installed:
+
+* **Docker**
+* **Docker Compose**
+* **Git**
+
+---
+
+# 📥 Step 1 — Clone the Repository
+
+```bash
 git clone https://github.com/saiyasaswi-685/event_tracker
-Navigate to the project directory:
+```
 
-Bash
+---
+
+# 📁 Step 2 — Navigate to the Project Folder
+
+```bash
 cd event_tracker
-Start all services:
+```
 
-Bash
+---
+
+# ▶️ Step 3 — Start All Services
+
+Build and start all containers:
+
+```bash
 docker-compose up -d --build
-🧪 Testing and Validation (Test Cases)
-TC-01: End-to-End Flow (Happy Path)
-Action: Send a valid JSON payload to the API.
+```
 
-Command:
+This command will start:
 
-Bash
+* Producer API service
+* Consumer worker service
+* RabbitMQ server
+* MySQL database
+
+---
+
+# 🔎 Verify Running Containers
+
+```bash
+docker ps
+```
+
+You should see containers similar to:
+
+```
+event_tracker-producer
+event_tracker-consumer
+event_tracker-mysql
+event_tracker-rabbitmq
+```
+
+---
+
+# 🧪 Testing and Validation (Test Cases)
+
+---
+
+# TC-01: End-to-End Flow (Happy Path)
+
+### Action
+
+Send a valid event payload to the API.
+
+### Command
+
+```bash
 curl -X POST http://localhost:8000/api/v1/events/track \
 -H "Content-Type: application/json" \
--d '{"user_id": 101, "event_type": "login", "timestamp": "2026-03-07 12:00:00", "metadata": {"status": "success"}}'
-Outcome: API returns 202 Accepted and the record appears in the MySQL database.
+-d '{
+"user_id": 101,
+"event_type": "login",
+"timestamp": "2026-03-07 12:00:00",
+"metadata": {"status": "success"}
+}'
+```
 
-TC-02: Database Resilience (Fault Tolerance)
-Action: Stop the MySQL container and send events.
+### Expected Outcome
 
-Command:
+* API returns **202 Accepted**
+* Event is pushed to **RabbitMQ queue**
+* Consumer processes message
+* Record appears in **MySQL database**
 
-Bash
+---
+
+# TC-02: Database Resilience (Fault Tolerance)
+
+### Action
+
+Stop the MySQL container and send events.
+
+### Stop MySQL
+
+```bash
 docker stop event_tracker-mysql-1
+```
+
+### Send Event
+
+```bash
 curl -X POST http://localhost:8000/api/v1/events/track \
 -H "Content-Type: application/json" \
--d '{"user_id": 102, "event_type": "buffered", "timestamp": "2026-03-07 12:05:00", "metadata": {"test": "offline"}}'
-Outcome: API remains functional; messages are safely stored in the RabbitMQ "Ready" state.
+-d '{
+"user_id": 102,
+"event_type": "buffered",
+"timestamp": "2026-03-07 12:05:00",
+"metadata": {"test": "offline"}
+}'
+```
 
-TC-03: Fault Recovery (Self-Healing)
-Action: Restart the MySQL container and verify data.
+### Expected Outcome
 
-Command:
+* API still returns **202 Accepted**
+* Event is stored safely in **RabbitMQ queue**
+* Messages appear in **Ready state**
 
-Bash
+This proves the system **does not lose events even when database is down**.
+
+---
+
+# TC-03: Fault Recovery (Self-Healing)
+
+### Action
+
+Restart the MySQL container.
+
+```bash
 docker start event_tracker-mysql-1
-# Check the database after 10 seconds to allow for reconnection:
-docker exec -it event_tracker-mysql-1 mysql -u root -proot_password -e "USE user_activity_db; SELECT * FROM user_activities;"
-Outcome: The Consumer service reconnects and automatically syncs the buffered messages to the database.
+```
 
-TC-04: Schema Validation
-Action: Send a payload with missing required fields.
+Wait **10 seconds** for services to reconnect.
 
-Command:
+### Verify Database
 
-Bash
-curl -X POST http://localhost:8000/api/v1/events/track -H "Content-Type: application/json" -d '{"user_id": 104}'
-Outcome: API returns a 400 Bad Request or validation error, preventing corrupt data from entering the queue.
+```bash
+docker exec -it event_tracker-mysql-1 \
+mysql -u root -proot_password \
+-e "USE user_activity_db; SELECT * FROM user_activities;"
+```
 
-🛠️ Design Decisions
-TypeScript: Implemented for strict typing and improved maintainability.
+### Expected Outcome
 
-Asynchronous Processing: Leveraged RabbitMQ to keep the API responsive under heavy load.
+* Consumer reconnects automatically
+* Buffered events are processed
+* Data is inserted into MySQL
 
-Self-Healing: Docker restart: always policies ensure services reconnect automatically after a crash.
+This demonstrates **automatic system recovery**.
 
-Containerization: Full Docker integration for environment consistency across different platforms.
+---
 
-👨‍💻 Author
-Sai Yasaswi Bandaru / saiyasaswi-685
+# TC-04: Schema Validation
 
-Would you like me to help you draft a professional "LinkedIn" post to share this project with your network?
+### Action
+
+Send an invalid payload (missing fields).
+
+```bash
+curl -X POST http://localhost:8000/api/v1/events/track \
+-H "Content-Type: application/json" \
+-d '{"user_id": 104}'
+```
+
+### Expected Outcome
+
+API returns:
+
+```
+400 Bad Request
+```
+
+or
+
+```
+Validation Error
+```
+
+Invalid data is **rejected before entering the queue**.
+
+---
+
+# 🛠️ Key Design Decisions
+
+## TypeScript
+
+Used for:
+
+* Static typing
+* Reduced runtime errors
+* Better maintainability
+
+---
+
+## Asynchronous Processing
+
+RabbitMQ enables:
+
+* High throughput
+* Non-blocking API responses
+* Reliable message delivery
+
+---
+
+## Fault Tolerance
+
+System remains functional when:
+
+* Database crashes
+* Services restart
+* Traffic spikes occur
+
+---
+
+## Self-Healing System
+
+Docker restart policies ensure:
+
+```
+restart: always
+```
+
+Services automatically reconnect after failure.
+
+---
+
+## Containerization
+
+Using Docker ensures:
+
+* Consistent development environment
+* Easy deployment
+* Platform independence
+
+---
+
+# 📂 Project Structure
+
+```
+event_tracker
+│
+├── producer-service
+│   ├── controllers
+│   ├── routes
+│   ├── services
+│   └── app.ts
+│
+├── consumer-service
+│   └── worker.ts
+│
+├── docker-compose.yml
+│
+└── README.md
+```
+
+---
+
+# 📊 Key Features
+
+✔ Distributed architecture
+✔ Message queue buffering
+✔ Fault tolerance
+✔ Self-healing recovery
+✔ Schema validation
+✔ High scalability
+
+---
+
+# 👨‍💻 Author
+
+**Sai Yasaswi Bandaru**
+
+GitHub:
+[https://github.com/saiyasaswi-685](https://github.com/saiyasaswi-685)
+
+---
+
